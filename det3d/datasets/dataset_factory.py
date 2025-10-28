@@ -8,4 +8,8 @@ dataset_factory = {
 
 
 def get_dataset(dataset_name):
+    """
+        get the corresponding class from given name,
+        registry mechanism is better
+    """
     return dataset_factory[dataset_name]

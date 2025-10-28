@@ -639,6 +639,11 @@ def iou_nd_jit(boxes, query_boxes, add1=True):
 
 
 def points_in_rbbox(points, rbbox, z_axis=2, origin=(0.5, 0.5, 0.5)):
+    """
+    params:
+        points: [M, 5]
+        rbox: [N, 9], x,y,z,w,l,h,vx,vy,yaw
+    """
     rbbox_corners = center_to_corner_box3d(
         rbbox[:, :3], rbbox[:, 3:6], rbbox[:, -1], origin=origin, axis=z_axis
     )

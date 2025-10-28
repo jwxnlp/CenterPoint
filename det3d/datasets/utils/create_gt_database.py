@@ -77,7 +77,7 @@ def create_groundtruth_database(
             image_idx = sensor_data["metadata"]["image_idx"]
 
         if nsweeps > 1: 
-            points = sensor_data["lidar"]["combined"]
+            points = sensor_data["lidar"]["combined"] # [N, 5], x,y,z,intensity,time_lag
         else:
             points = sensor_data["lidar"]["points"]
             
@@ -115,7 +115,7 @@ def create_groundtruth_database(
         num_obj = gt_boxes.shape[0]
         if num_obj == 0:
             continue 
-        point_indices = box_np_ops.points_in_rbbox(points, gt_boxes)
+        point_indices = box_np_ops.points_in_rbbox(points, gt_boxes) # points: [M, 5], gt_boxes: [N, 9]
         for i in range(num_obj):
             if (used_classes is None) or names[i] in used_classes:
                 filename = f"{image_idx}_{names[i]}_{i}.bin"

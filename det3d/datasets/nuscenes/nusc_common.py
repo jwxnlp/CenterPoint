@@ -18,7 +18,7 @@ try:
 except:
     print("nuScenes devkit not Found!")
 
-general_to_detection = {
+general_to_detection = { # 23: 11 (10 + 1(1 mean ignore classes))
     "human.pedestrian.adult": "pedestrian",
     "human.pedestrian.child": "pedestrian",
     "human.pedestrian.wheelchair": "ignore",
@@ -332,7 +332,7 @@ def find_closet_camera_tokens(nusc, pointsensor, ref_sample):
         cam = nusc.get('sample_data', camera_token)
         min_diff = abs(lidar_timestamp - cam['timestamp'])
         min_cam = cam
-
+        # why 6? not 10, like nsweeps
         for i in range(6):  # nusc allows at most 6 previous camera frames 
             if cam['prev'] == "":
                 break 
@@ -370,9 +370,8 @@ def _fill_trainval_infos(nusc, train_scenes, val_scenes, test=False, nsweeps=10,
             "calibrated_sensor", ref_sd_rec["calibrated_sensor_token"]
         )
         ref_pose_rec = nusc.get("ego_pose", ref_sd_rec["ego_pose_token"])
-        ref_time = 1e-6 * ref_sd_rec["timestamp"]
-
-        ref_lidar_path, ref_boxes, _ = get_sample_data(nusc, ref_sd_token)
+        ref_time = 1e-6 * ref_sd_rec["timestamp"] # convert from us to s
+        ref_lidar_path, ref_boxes, _ = get_sample_data(nusc, ref_sd_token) # ref_boxes: lidar cs
 
         ref_cam_front_token = sample["data"]["CAM_FRONT"]
         ref_cam_path, _, ref_cam_intrinsic = nusc.get_sample_data(ref_cam_front_token)
@@ -503,7 +502,7 @@ def _fill_trainval_infos(nusc, train_scenes, val_scenes, test=False, nsweeps=10,
             tokens = np.array([b.token for b in ref_boxes])
             gt_boxes = np.concatenate(
                 [locs, dims, velocity[:, :2], -rots - np.pi / 2], axis=1
-            )
+            ) # [N, 9]
             # gt_boxes = np.concatenate([locs, dims, rots], axis=1)
 
             assert len(annotations) == len(gt_boxes) == len(velocity)
@@ -531,7 +530,7 @@ def quaternion_yaw(q: Quaternion) -> float:
     """
     Calculate the yaw angle from a quaternion.
     Note that this only works for a quaternion that represents a box in lidar or global coordinate frame.
-    It does not work for a box in the camera frame.
+    It does not work for a box in the camera frame. ### the x,y,z axises layout are not the same?
     :param q: Quaternion of interest.
     :return: Yaw angle in radians.
     """
@@ -594,16 +593,10 @@ def create_nuscenes_infos(root_path, version="v1.0-trainval", nsweeps=10, filter
         ) as f:
             pickle.dump(train_nusc_infos, f)
     else:
-        print(
-            f"train sample: {len(train_nusc_infos)}, val sample: {len(val_nusc_infos)}"
-        )
-        with open(
-            root_path / "infos_train_{:02d}sweeps_withvelo_filter_{}.pkl".format(nsweeps, filter_zero), "wb"
-        ) as f:
+        print(f"train sample: {len(train_nusc_infos)}, val sample: {len(val_nusc_infos)}")
+        with open(root_path / "infos_train_{:02d}sweeps_withvelo_filter_{}.pkl".format(nsweeps, filter_zero), "wb") as f:
             pickle.dump(train_nusc_infos, f)
-        with open(
-            root_path / "infos_val_{:02d}sweeps_withvelo_filter_{}.pkl".format(nsweeps, filter_zero), "wb"
-        ) as f:
+        with open(root_path / "infos_val_{:02d}sweeps_withvelo_filter_{}.pkl".format(nsweeps, filter_zero), "wb") as f:
             pickle.dump(val_nusc_infos, f)
 
 
