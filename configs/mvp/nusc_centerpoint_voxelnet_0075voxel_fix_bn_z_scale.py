@@ -87,12 +87,12 @@ test_cfg = dict(
 # dataset settings
 dataset_type = "NuScenesDataset"
 nsweeps = 10
-data_root = "data/nuScenes"
+data_root = "data/nuscenes"
 
 db_sampler = dict(
     type="GT-AUG",
     enable=False,
-    db_info_path="data/nuScenes/dbinfos_train_10sweeps_withvelo.pkl",
+    db_info_path="data/nuscenes/dbinfos_train_10sweeps_withvelo.pkl",
     sample_groups=[
         dict(car=2),
         dict(truck=3),
@@ -156,13 +156,13 @@ test_pipeline = [
     dict(type="Reformat"),
 ]
 
-train_anno = "data/nuScenes/infos_train_10sweeps_withvelo_filter_True.pkl"
-val_anno = "data/nuScenes/infos_val_10sweeps_withvelo_filter_True.pkl"
+train_anno = "data/nuscenes/infos_train_10sweeps_withvelo_filter_True.pkl"
+val_anno = "data/nuscenes/infos_val_10sweeps_withvelo_filter_True.pkl"
 test_anno = None
-
+batch_size_per_gpu = 4
 data = dict(
-    samples_per_gpu=4,
-    workers_per_gpu=4,
+    samples_per_gpu=batch_size_per_gpu,
+    workers_per_gpu=batch_size_per_gpu,
     train=dict(
         type=dataset_type,
         root_path=data_root,
@@ -219,7 +219,7 @@ total_epochs = 20
 device_ids = range(8)
 dist_params = dict(backend="nccl", init_method="env://")
 log_level = "INFO"
-work_dir = './work_dirs/{}/'.format(__file__[__file__.rfind('/') + 1:-3])
+work_dir = f"./work_dirs/{__file__[__file__.rfind('/') + 1:-3]}_{batch_size_per_gpu}x{len(device_ids)}/"
 load_from = None
 resume_from = None 
 workflow = [('train', 1)]
