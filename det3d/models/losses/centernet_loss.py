@@ -44,7 +44,7 @@ class FastFocalLoss(nn.Module):
     neg_loss = neg_loss.sum()
 
     pos_pred_pix = _transpose_and_gather_feat(out, ind) # B x M x C
-    pos_pred = pos_pred_pix.gather(2, cat.unsqueeze(2)) # B x M
+    pos_pred = pos_pred_pix.gather(2, cat.unsqueeze(2)) # B x M X 1
     num_pos = mask.sum()
     pos_loss = torch.log(pos_pred) * torch.pow(1 - pos_pred, 2) * \
                mask.unsqueeze(2)

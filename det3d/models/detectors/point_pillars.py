@@ -21,19 +21,19 @@ class PointPillars(SingleStageDetector):
     def extract_feat(self, data):
         input_features = self.reader(
             data["features"], data["num_voxels"], data["coors"]
-        )
+        ) # [BP,C]
         x = self.backbone(
             input_features, data["coors"], data["batch_size"], data["input_shape"]
-        )
+        ) # [B, C, Y, X]
         if self.with_neck:
-            x = self.neck(x)
+            x = self.neck(x) # [B, C', Y_L2, X_L2]
         return x
 
     def forward(self, example, return_loss=True, **kwargs):
-        voxels = example["voxels"]
-        coordinates = example["coordinates"]
-        num_points_in_voxel = example["num_points"]
-        num_voxels = example["num_voxels"]
+        voxels = example["voxels"] # [BP,N,5]
+        coordinates = example["coordinates"] # [BP,4], batch index,z,y,x
+        num_points_in_voxel = example["num_points"] # [BP,]
+        num_voxels = example["num_voxels"] # [B,]
 
         batch_size = len(num_voxels)
 

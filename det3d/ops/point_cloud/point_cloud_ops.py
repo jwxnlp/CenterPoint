@@ -144,14 +144,14 @@ def points_to_voxel(
     voxelmap_shape = (coors_range[3:] - coors_range[:3]) / voxel_size
     voxelmap_shape = tuple(np.round(voxelmap_shape).astype(np.int32).tolist())
     if reverse_index:
-        voxelmap_shape = voxelmap_shape[::-1]
+        voxelmap_shape = voxelmap_shape[::-1] # [Z,Y,X]
     # don't create large array in jit(nopython=True) code.
     num_points_per_voxel = np.zeros(shape=(max_voxels,), dtype=np.int32)
-    coor_to_voxelidx = -np.ones(shape=voxelmap_shape, dtype=np.int32)
+    coor_to_voxelidx = -np.ones(shape=voxelmap_shape, dtype=np.int32) # [Z,Y,X]
     voxels = np.zeros(
         shape=(max_voxels, max_points, points.shape[-1]), dtype=points.dtype
     )
-    coors = np.zeros(shape=(max_voxels, 3), dtype=np.int32)
+    coors = np.zeros(shape=(max_voxels, 3), dtype=np.int32) # [P,3],z,y,x
     if reverse_index:
         voxel_num = _points_to_voxel_reverse_kernel(
             points,

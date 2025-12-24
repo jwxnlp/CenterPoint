@@ -8,13 +8,13 @@ venv/
 *.idea/
 *.so
 *.yaml
-*.sh 
+# *.sh 
 *.pth
 *.pkl
 *.zip
 *.bin
 .vscode/
 ckpts/
-work_dirs/
+work_dirs*/
 .vscode/
 *.ipynb

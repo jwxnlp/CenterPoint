@@ -807,12 +807,12 @@ def random_flip_both(gt_boxes, points, probability=0.5, flip_coor=None):
     )
     if enable:
         gt_boxes[:, 1] = -gt_boxes[:, 1]
-        gt_boxes[:, -1] = -gt_boxes[:, -1] + np.pi
+        gt_boxes[:, -1] = -gt_boxes[:, -1] + np.pi # why add np.pi, instead 2*np.pi?
         points[:, 1] = -points[:, 1]
         if gt_boxes.shape[1] > 7:  # y axis: x, y, z, w, h, l, vx, vy, r
             gt_boxes[:, 7] = -gt_boxes[:, 7]
     
-    # y flip 
+    # y flip : BUG: not reasonable, ego car face forward, but surround obstacles all face backward
     enable = np.random.choice(
         [False, True], replace=False, p=[1 - probability, probability]
     )

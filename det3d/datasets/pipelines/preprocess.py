@@ -194,7 +194,7 @@ class Voxelization(object):
 
         voxels, coordinates, num_points = self.voxel_generator.generate(
             res["lidar"]["points"], max_voxels=max_voxels 
-        )
+        ) # [P,N,5], [P,3], z,y,x [P,]
         num_voxels = np.array([voxels.shape[0]], dtype=np.int64)
 
         res["lidar"]["voxels"] = dict(
@@ -357,7 +357,7 @@ class AssignLabel(object):
 
             for idx, task in enumerate(self.tasks):
                 hm = np.zeros((len(class_names_by_task[idx]), feature_map_size[1], feature_map_size[0]),
-                              dtype=np.float32)
+                              dtype=np.float32) # [C,Y,X]
 
                 if res['type'] == 'NuScenesDataset':
                     # [reg, hei, dim, vx, vy, rots, rotc]

@@ -158,7 +158,7 @@ cls_attr_dist = {
 }
 
 def _second_det_to_nusc_box(detection):
-    box3d = detection["box3d_lidar"].detach().cpu().numpy()
+    box3d = detection["box3d_lidar"].detach().cpu().numpy() # [N,9]
     scores = detection["scores"].detach().cpu().numpy()
     labels = detection["label_preds"].detach().cpu().numpy()
     box3d[:, -1] = -box3d[:, -1] - np.pi / 2
@@ -501,7 +501,7 @@ def _fill_trainval_infos(nusc, train_scenes, val_scenes, test=False, nsweeps=10,
             names = np.array([b.name for b in ref_boxes])
             tokens = np.array([b.token for b in ref_boxes])
             gt_boxes = np.concatenate(
-                [locs, dims, velocity[:, :2], -rots - np.pi / 2], axis=1
+                [locs, dims, velocity[:, :2], -rots - np.pi / 2], axis=1 # BUG: why deal with yaw like this?
             ) # [N, 9]
             # gt_boxes = np.concatenate([locs, dims, rots], axis=1)
 

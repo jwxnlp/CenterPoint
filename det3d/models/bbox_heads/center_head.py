@@ -252,7 +252,7 @@ class CenterHead(nn.Module):
         for task_id, preds_dict in enumerate(preds_dicts):
             # heatmap focal loss
             preds_dict['hm'] = self._sigmoid(preds_dict['hm'])
-
+            # [B,C,Y_L2,X_L2], 
             hm_loss = self.crit(preds_dict['hm'], example['hm'][task_id], example['ind'][task_id], example['mask'][task_id], example['cat'][task_id])
 
             target_box = example['anno_box'][task_id]
@@ -295,7 +295,7 @@ class CenterHead(nn.Module):
         """decode, nms, then return the detection result. Additionaly support double flip testing 
         """
         # get loss info
-        rets = []
+        rets = [] # list with num_task x batch_size dicts
         metas = []
 
         double_flip = test_cfg.get('double_flip', False)
@@ -345,7 +345,7 @@ class CenterHead(nn.Module):
 
             batch_rots = preds_dict['rot'][..., 0:1]
             batch_rotc = preds_dict['rot'][..., 1:2]
-            batch_reg = preds_dict['reg']
+            batch_reg = preds_dict['reg'] # BUG: not use sigmoid to constraint to [0,1]
             batch_hei = preds_dict['height']
 
             if double_flip:
@@ -453,8 +453,8 @@ class CenterHead(nn.Module):
 
         prediction_dicts = []
         for i in range(batch_size):
-            box_preds = batch_box_preds[i]
-            hm_preds = batch_hm[i]
+            box_preds = batch_box_preds[i] # [H*W, 9], x,y,z,dim,vx,vy,yaw
+            hm_preds = batch_hm[i] # [H*W, C]
 
             scores, labels = torch.max(hm_preds, dim=-1)
 

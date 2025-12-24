@@ -105,7 +105,7 @@ def collate_kitti(batch_list, samples_per_gpu=1):
     for key, elems in example_merged.items():
         if key in ["voxels", "num_points", "num_gt", "voxel_labels", "num_voxels",
                    "cyv_voxels", "cyv_num_points", "cyv_num_voxels"]:
-            ret[key] = torch.tensor(np.concatenate(elems, axis=0))
+            ret[key] = torch.tensor(np.concatenate(elems, axis=0)) # [BP,...]
         elif key in [
             "gt_boxes",
         ]:
@@ -141,7 +141,7 @@ def collate_kitti(batch_list, samples_per_gpu=1):
             for i, coor in enumerate(elems):
                 coor_pad = np.pad(
                     coor, ((0, 0), (1, 0)), mode="constant", constant_values=i
-                )
+                ) # [P,4],batch index,z,y,x
                 coors.append(coor_pad)
             ret[key] = torch.tensor(np.concatenate(coors, axis=0))
         elif key in ["anchors", "anchors_mask", "reg_targets", "reg_weights", "labels", "hm", "anno_box",
@@ -156,7 +156,7 @@ def collate_kitti(batch_list, samples_per_gpu=1):
                 res.append(torch.stack(vv))
             ret[key] = res
         elif key == 'gt_boxes_and_cls':
-            ret[key] = torch.tensor(np.stack(elems, axis=0))
+            ret[key] = torch.tensor(np.stack(elems, axis=0)) # [B, MAX_N, 10]
         else:
             ret[key] = np.stack(elems, axis=0)
 

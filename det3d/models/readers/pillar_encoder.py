@@ -39,13 +39,13 @@ class PFNLayer(nn.Module):
 
     def forward(self, inputs):
 
-        x = self.linear(inputs)
+        x = self.linear(inputs) # [BP,N,C]
         torch.backends.cudnn.enabled = False
         x = self.norm(x.permute(0, 2, 1).contiguous()).permute(0, 2, 1).contiguous()
         torch.backends.cudnn.enabled = True
         x = F.relu(x)
 
-        x_max = torch.max(x, dim=1, keepdim=True)[0]
+        x_max = torch.max(x, dim=1, keepdim=True)[0] # [BP,1,C]
 
         if self.last_vfe:
             return x_max
@@ -128,8 +128,8 @@ class PillarFeatureNet(nn.Module):
         # features = features[:, :, :self.num_input]
         points_mean = features[:, :, :3].sum(dim=1, keepdim=True) / num_voxels.type_as(
             features
-        ).view(-1, 1, 1)
-        f_cluster = features[:, :, :3] - points_mean
+        ).view(-1, 1, 1) # [BP,1,3]
+        f_cluster = features[:, :, :3] - points_mean # [BP,N,3]
 
         # Find distance of x, y, and z from pillar center
         # f_center = features[:, :, :2]
@@ -146,18 +146,18 @@ class PillarFeatureNet(nn.Module):
         if self._with_distance:
             points_dist = torch.norm(features[:, :, :3], 2, 2, keepdim=True)
             features_ls.append(points_dist)
-        features = torch.cat(features_ls, dim=-1)
+        features = torch.cat(features_ls, dim=-1) # [BP,N,10]
 
         # The feature decorations were calculated without regard to whether pillar was empty. Need to ensure that
         # empty pillars remain set to zeros.
         voxel_count = features.shape[1]
-        mask = get_paddings_indicator(num_voxels, voxel_count, axis=0)
+        mask = get_paddings_indicator(num_voxels, voxel_count, axis=0) # [BP,N]
         mask = torch.unsqueeze(mask, -1).type_as(features)
         features *= mask
 
         # Forward pass through PFNLayers
         for pfn in self.pfn_layers:
-            features = pfn(features)
+            features = pfn(features) # [BP,1,C]
 
         return features.squeeze()
 
@@ -211,7 +211,7 @@ class PointPillarsScatter(nn.Module):
             batch_canvas.append(canvas)
 
         # Stack to 3-dim tensor (batch-size, nchannels, nrows*ncols)
-        batch_canvas = torch.stack(batch_canvas, 0)
+        batch_canvas = torch.stack(batch_canvas, 0) # [B,C,Y*X]
 
         # Undo the column stacking to final 4-dim tensor
         batch_canvas = batch_canvas.view(batch_size, self.nchannels, self.ny, self.nx)

@@ -131,7 +131,7 @@ class DataBaseSamplerV2:
             total_group_ids = gt_group_ids
         sampled = []
         sampled_gt_boxes = []
-        avoid_coll_boxes = gt_boxes
+        avoid_coll_boxes = gt_boxes # coll mean collision
 
         for class_name, sampled_num in zip(sampled_groups, sample_num_per_class):
             if sampled_num > 0:
@@ -278,13 +278,13 @@ class DataBaseSamplerV2:
         # coll_mat = collision_test_allbox(total_bv)
         coll_mat = prep.box_collision_test(total_bv, total_bv)
         diag = np.arange(total_bv.shape[0])
-        coll_mat[diag, diag] = False
+        coll_mat[diag, diag] = False # obstacle can not collide with itself
 
         valid_samples = []
         for i in range(num_gt, num_gt + num_sampled):
             if coll_mat[i].any():
                 coll_mat[i] = False
-                coll_mat[:, i] = False
+                coll_mat[:, i] = False # collision symmetric
             else:
                 if self._enable_global_rot:
                     sampled[i - num_gt]["box3d_lidar"][:2] = boxes[i, :2]
