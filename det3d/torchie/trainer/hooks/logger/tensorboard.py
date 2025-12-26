@@ -1,7 +1,7 @@
 import os.path as osp
 
 import torch
-
+from collections import OrderedDict
 from ...utils import master_only
 from .base import LoggerHook
 
@@ -36,17 +36,43 @@ class TensorboardLoggerHook(LoggerHook):
 
     @master_only
     def log(self, trainer):
-        for var in trainer.log_buffer.output:
-            if var in ["time", "data_time"]:
+        log_dict = OrderedDict()
+
+        # Only record lr of the first param group
+        lr = trainer.current_lr()[0].tolist()
+        log_dict["lr"] = lr
+        if trainer.world_size > 1:
+            class_names = trainer.model.module.bbox_head.class_names
+        else:
+            class_names = trainer.model.bbox_head.class_names
+        reg_names = ["x", "y", "z", "dim_x", "dim_y", "dim_z",
+                    "vx", "vy", "sin", "cos"]
+        log_dict.update(trainer.log_buffer.output)
+        for name, rec in log_dict.items():
+            if "time" in name:
                 continue
-            tag = "{}/{}".format(var, trainer.mode)
-            record = trainer.log_buffer.output[var]
-            if isinstance(record, str):
-                self.writer.add_text(tag, record, trainer.iter)
-            else:
+            if isinstance(rec, float):
                 self.writer.add_scalar(
-                    tag, trainer.log_buffer.output[var], trainer.iter
+                    f"{name}", rec, trainer.iter+1
                 )
+            elif isinstance(rec, list):
+                assert len(rec) == len(class_names), \
+                    f"INFO: [ {len(rec)} vs. {len(class_names)} ]: Wrong Shape!"
+                for task_idx, (task_class_names, task_rec) in enumerate(zip(class_names, rec)):
+                    task_str = "@".join(task_class_names)
+
+                    if isinstance(task_rec, float):
+                        self.writer.add_scalar(
+                            f"{task_str}/{name}", rec[task_idx], trainer.iter+1
+                        )
+                    elif isinstance(task_rec, list):
+                        assert len(task_rec) == len(reg_names), \
+                            f"INFO: [ {len(task_rec)} vs. {len(reg_names)} ]: Wrong Regression Shape!"
+                        for reg_idx, (reg_name, reg_rec) in enumerate(zip(reg_names, task_rec)):
+                            self.writer.add_scalar(
+                                f"{task_str}/{reg_name}", task_rec[reg_idx], trainer.iter+1
+                            )
+        return 
 
     @master_only
     def after_run(self, trainer):

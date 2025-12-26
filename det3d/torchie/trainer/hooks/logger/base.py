@@ -33,7 +33,8 @@ class LoggerHook(Hook):
         trainer.log_buffer.clear()
 
     def after_train_iter(self, trainer):
-        if self.every_n_inner_iters(trainer, self.interval):
+        if self.every_n_inner_iters(trainer, self.interval) and \
+            not trainer.log_buffer.ready:
             trainer.log_buffer.average(self.interval)
         elif self.end_of_epoch(trainer) and not self.ignore_last:
             # not precise but more stable

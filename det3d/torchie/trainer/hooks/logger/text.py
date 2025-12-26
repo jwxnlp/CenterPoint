@@ -18,7 +18,7 @@ class TextLoggerHook(LoggerHook):
         super(TextLoggerHook, self).before_run(trainer)
         self.start_iter = trainer.iter
         self.json_log_path = osp.join(
-            trainer.work_dir, "{}.log.json".format(trainer.timestamp)
+            trainer.work_dir, "logs", f"{trainer.timestamp}_rank{trainer.rank}.json"
         )
 
     def _get_max_memory(self, trainer):
@@ -113,10 +113,10 @@ class TextLoggerHook(LoggerHook):
         for k, v in log_dict.items():
             json_log[k] = self._round_float(v)
 
-        if trainer.rank == 0:
-            with open(self.json_log_path, "a+") as f:
-                torchie.dump(json_log, f, file_format="json")
-                f.write("\n")
+        with open(self.json_log_path, "a+") as f:
+            torchie.dump(json_log, f, file_format="json")
+            f.write("\n")
+        return
 
     def _round_float(self, items):
         if isinstance(items, list):

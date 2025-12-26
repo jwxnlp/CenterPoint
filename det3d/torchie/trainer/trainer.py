@@ -1,4 +1,4 @@
-import logging
+import logging, os
 import os.path as osp
 import queue
 import sys
@@ -174,7 +174,9 @@ class Trainer(object):
         self._rank, self._world_size = get_dist_info()
         self.timestamp = get_time_str()
         if logger is None:
-            self.logger = self.init_logger(work_dir, log_level)
+            log_dir = osp.join(work_dir, f"logs")
+            os.makedirs(log_dir, exist_ok=True)
+            self.logger = self.init_logger(log_dir, log_level)
         else:
             self.logger = logger
         self.log_buffer = LogBuffer()
@@ -276,14 +278,10 @@ class Trainer(object):
         Returns:
             :obj:`~logging.Logger`: Python logger.
         """
-        logging.basicConfig(
-            format="%(asctime)s - %(levelname)s - % (message)s", level=level
-        )
         logger = logging.getLogger(__name__)
-        if log_dir and self.rank == 0:
-            filename = "{}.log".format(self.timestamp)
-            log_file = osp.join(log_dir, filename)
-            self._add_file_handler(logger, log_file, level=level)
+        filename = "{}_rank{}.log".format(self.timestamp, self.rank)
+        log_file = osp.join(log_dir, filename)
+        self._add_file_handler(logger, log_file, level=level)
         return logger
 
     def current_lr(self):
