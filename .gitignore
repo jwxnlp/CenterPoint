@@ -18,3 +18,5 @@ ckpts/
 work_dirs*/
 .vscode/
 *.ipynb
+tools/nusc_01_track/
+tools/scripts/set_env.sh
