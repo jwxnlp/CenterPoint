@@ -128,9 +128,9 @@ class LoadPointCloudFromFile(object):
             sweep_points_list = [points]
             sweep_times_list = [np.zeros((points.shape[0], 1))]
 
-            assert (nsweeps - 1) == len(
+            assert (nsweeps - 1) <= len(
                 info["sweeps"]
-            ), "nsweeps {} should equal to list length {}.".format(
+            ), "nsweeps {} should equal or less to list length {}.".format(
                 nsweeps, len(info["sweeps"])
             )
 
