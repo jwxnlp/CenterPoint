@@ -82,7 +82,7 @@ test_cfg = dict(
 
 # dataset settings
 dataset_type = "NuScenesDataset"
-nsweeps = 10
+nsweeps = 1
 data_root = "data/nuscenes"
 
 db_sampler = dict(
